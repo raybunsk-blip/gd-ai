@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Prompt Battle</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+Thai:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Noto Sans Thai', sans-serif;
+  }
+
+  .scene {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #050510;
+  }
+
+  /* Grid background */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,200,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,200,0.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #00ffb3 0%, transparent 70%);
+    top: -100px; left: -100px;
+    opacity: 0;
+    animation: orbReveal1 1s 0.2s forwards;
+  }
+  .orb2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #ff00aa 0%, transparent 70%);
+    bottom: -80px; right: -80px;
+    opacity: 0;
+    animation: orbReveal2 1s 0.4s forwards;
+  }
+  @keyframes orbReveal1 { to { opacity: 0.25; } }
+  @keyframes orbReveal2 { to { opacity: 0.2; } }
+
+  /* Scanline */
+  .scanline {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.08) 3px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* === PHASE 1: Logo burst === */
+  .phase1 {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: phase1Out 0.5s 3.2s forwards;
+  }
+
+  @keyframes phase1Out {
+    to { opacity: 0; transform: scale(1.05); }
+  }
+
+  .logo-ring {
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 3px solid #00ffb3;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    opacity: 0;
+    animation: ringIn 0.6s 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    box-shadow: 0 0 40px #00ffb3, inset 0 0 40px rgba(0,255,179,0.1);
+  }
+
+  @keyframes ringIn {
+    from { opacity: 0; transform: scale(0.3) rotate(-180deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .logo-ring::before, .logo-ring::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0,255,179,0.3);
+    animation: ripple 2s linear infinite;
+  }
+  .logo-ring::before { width: 260px; height: 260px; animation-delay: 0s; }
+  .logo-ring::after { width: 310px; height: 310px; animation-delay: 0.5s; }
+
+  @keyframes ripple {
+    0% { transform: scale(0.9); opacity: 0.6; }
+    100% { transform: scale(1.15); opacity: 0; }
+  }
+
+  .logo-inner {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: #00ffb3;
+    text-shadow: 0 0 20px #00ffb3;
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .project-name {
+    margin-top: 36px;
+    text-align: center;
+    opacity: 0;
+    animation: slideUp 0.6s 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .project-label {
+    font-size: 22px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 8px;
+    text-transform: uppercase;
+  }
+
+  .project-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #00ffb3 0%, #00d4ff 50%, #ff00aa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    text-shadow: none;
+    letter-spacing: -1px;
+  }
+
+  .project-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 44px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 12px;
+    opacity: 0.9;
+  }
+
+  /* === PHASE 2: Details === */
+  .phase2 {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    padding: 60px;
+    animation: phase2In 0.5s 3.4s forwards, phase2Out 0.4s 6.6s forwards;
+  }
+
+  @keyframes phase2In { to { opacity: 1; } }
+  @keyframes phase2Out { to { opacity: 0; transform: translateY(-20px); } }
+
+  .detail-card {
+    background: rgba(0,255,179,0.04);
+    border: 1px solid rgba(0,255,179,0.25);
+    border-radius: 20px;
+    padding: 50px 60px;
+    max-width: 860px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,255,179,0.08), inset 0 1px 0 rgba(0,255,179,0.1);
+  }
+
+  .detail-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 60px; right: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, #00ffb3, #00d4ff, transparent);
+  }
+
+  .detail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,255,179,0.1);
+    border: 1px solid rgba(0,255,179,0.4);
+    border-radius: 50px;
+    padding: 8px 24px;
+    margin-bottom: 28px;
+  }
+
+  .badge-dot {
+    width: 10px; height: 10px;
+    background: #00ffb3;
+    border-radius: 50%;
+    animation: blink 1s infinite;
+    box-shadow: 0 0 10px #00ffb3;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .badge-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    color: #00ffb3;
+    letter-spacing: 3px;
+  }
+
+  .detail-text {
+    font-size: 30px;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.8;
+    text-align: center;
+  }
+
+  .detail-text .highlight {
+    color: #00ffb3;
+    font-weight: 700;
+  }
+
+  .detail-text .highlight2 {
+    color: #ff00aa;
+    font-weight: 700;
+  }
+
+  /* === PHASE 3: Question === */
+  .phase3 {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    padding: 60px;
+    animation: phase2In 0.5s 6.8s forwards;
+  }
+
+  .week-tag {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    color: #ff00aa;
+    letter-spacing: 6px;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: slideUp 0.5s 7.0s forwards;
+  }
+
+  .question-box {
+    background: rgba(255,0,170,0.04);
+    border: 1px solid rgba(255,0,170,0.3);
+    border-radius: 20px;
+    padding: 50px 60px;
+    max-width: 900px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    opacity: 0;
+    animation: slideUp 0.5s 7.2s forwards;
+    box-shadow: 0 0 60px rgba(255,0,170,0.08);
+  }
+
+  .question-box::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 60px; right: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, #ff00aa, #ff6b00, transparent);
+  }
+
+  .q-label {
+    font-size: 20px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+  }
+
+  .q-text {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.6;
+    margin-bottom: 30px;
+  }
+
+  .q-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(255,0,170,0.15), rgba(255,107,0,0.15));
+    border: 1px solid rgba(255,0,170,0.4);
+    border-radius: 50px;
+    padding: 10px 30px;
+  }
+
+  .score-icon { font-size: 24px; }
+  .score-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ff00aa;
+  }
+
+  /* Particles */
+  .particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: #00ffb3;
+    border-radius: 50%;
+    opacity: 0;
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="grid-bg"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Phase 1: Brand Reveal -->
+  <div class="phase1">
+    <div class="logo-ring">
+      <div class="logo-inner">AI</div>
+    </div>
+    <div class="project-name">
+      <div class="project-label">โครงการ</div>
+      <div class="project-title">PROMPT</div>
+      <div class="project-sub">BATTLE</div>
+    </div>
+  </div>
+
+  <!-- Phase 2: Details -->
+  <div class="phase2">
+    <div class="detail-card">
+      <div style="text-align:center; margin-bottom: 6px;">
+        <div class="detail-badge">
+          <div class="badge-dot"></div>
+          <span class="badge-text">EVERY FRIDAY</span>
+        </div>
+      </div>
+      <div class="detail-text">
+        ร่วม<span class="highlight">ตอบคำถามด้าน AI</span><br>
+        <span class="highlight">ทุกวันศุกร์</span> เพื่อสะสมคะแนน<br>
+        ตลอดทั้งโครงการ<br>
+        และติดตาม<span class="highlight2">ประกาศผลคะแนน</span><br>
+        ทุกวันศุกร์ถัดไป
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3: Question -->
+  <div class="phase3">
+    <div class="week-tag">⚡ WEEK 1</div>
+    <div class="question-box">
+      <div class="q-label">คำถามสัปดาห์ที่ 1</div>
+      <div class="q-text">
+        รู้จัก AI ตัวไหนบ้าง ?? 🤖<br>
+        และใช้ AI ตัวนั้นทำอะไรอยู่ ??<br>
+        <span style="color: rgba(255,255,255,0.55); font-size: 26px;">(สามารถตอบได้หลายตัว)</span>
+      </div>
+      <div class="q-score">
+        <span class="score-icon">⭐</span>
+        <span class="score-text">5 คะแนน</span>
+      </div>
+      <div class="q-link" style="margin-top: 28px; opacity: 0; animation: slideUp 0.5s 7.8s forwards;">
+        <a href="https://forms.gle/owQZ1Jj672XThJAv8" target="_blank" style="
+          display: inline-flex; align-items: center; gap: 12px;
+          background: linear-gradient(135deg, #00ffb3, #00d4ff);
+          color: #000; font-weight: 900; font-size: 22px;
+          font-family: 'Noto Sans Thai', sans-serif;
+          padding: 14px 36px; border-radius: 50px;
+          text-decoration: none; letter-spacing: 1px;
+          box-shadow: 0 0 30px rgba(0,255,179,0.4);
+          transition: transform 0.2s, box-shadow 0.2s;
+        " onmouseover="this.style.transform='scale(1.05)';this.style.boxShadow='0 0 50px rgba(0,255,179,0.7)'" onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 0 30px rgba(0,255,179,0.4)'">
+          📝 ตอบคำถามได้เลย!
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="scanline"></div>
+</div>
+
+<script>
+  // Particles
+  const container = document.getElementById('particles');
+  const colors = ['#00ffb3', '#00d4ff', '#ff00aa', '#ffffff'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (4 + Math.random() * 6) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+    container.appendChild(p);
+  }
+</script>
+</body>
+</html>
